@@ -63,6 +63,7 @@ window.onload = function () {
   function tryClose() {
     if (!active) return;
     $('foot').textContent = 'If your browser keeps this tab open, you can close it manually.';
+    window.open('', '_self');
     window.close();
   }
   function schedule(delay) {
