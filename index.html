@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Open Steam</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;display:grid;place-items:center;min-height:100vh;min-height:100svh;background:#09111f;color:#f5faff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(490px,100%);background:#111f32;border:1px solid #2b435e;border-radius:22px;overflow:hidden}
+header{position:relative;background:#183663}svg{display:block;width:100%;height:170px}
+span{position:absolute;top:18px;left:18px;background:#10243e;padding:6px 15px;border-radius:24px;color:#d6eeff}span,b{font-size:11px;letter-spacing:1.2px;font-weight:700}
+span:before{content:'●';color:#77d9ff;margin-right:9px}section{padding:12px clamp(21px,6vw,36px) 21px}
+b,a{color:#77d9ff}h1{font-size:clamp(25px,7vw,34px);letter-spacing:-1px;margin:8px 0 16px}p,footer{color:#acc1d9}p{margin:0 0 30px}a{display:block;text-align:center;padding:15px 0;text-decoration:none;font-weight:650}a:hover{text-decoration:underline}#link{background:#78dbff;color:#08223d;border-radius:11px;font-weight:750}footer{text-align:center;border-top:1px solid #263a50;padding-top:16px;font-size:13px}[hidden]{display:none}
+</style></head>
+<body><main><header><svg aria-hidden="true" viewBox="0 0 490 170" preserveAspectRatio="xMidYMid slice">
+<circle cx="245" cy="88" r="53" fill="#235181"/><circle cx="245" cy="88" r="42" fill="#3074a7"/><circle cx="245" cy="88" r="33" fill="#86e5ff"/>
+<path fill="#295b8c" d="M0 75L61 95 122 82 184 101 245 87 306 106 368 81 429 96 490 75V170H0Z"/>
+<path fill="#1c416a" d="M0 101L61 128 122 120 184 135 245 121 306 134 368 115 429 127 490 110V170H0Z"/>
+<path fill="#111f32" d="M0 125L61 163 122 145 184 165 245 150 306 170 368 146 429 160 490 133V170H0Z"/>
+<path stroke="#aeebff" stroke-width="2" stroke-linecap="round" d="M181 34h.1 M376 27h.1 M441 60h.1 M65 66h.1 M317 51h.1 M212 15h.1 M300 23h.1 M101 59h.1 M403 68h.1 M353 59h.1 M459 19h.1"/>
+</svg><span>OPEN STEAM</span></header>
+<section><b id="meta">DISCORD SHORTCUT</b>
+<h1 id="status">Open Steam</h1>
+<p id="message">Use a Steam shortcut from Discord or create one below.</p>
+<a id="link" hidden></a><a id="web" href="./generate.html">Create a shortcut ↗</a>
+<footer id="foot">Requires the Steam desktop client.</footer></section></main>
+<script>
+window.onload = function () {
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get('mode') ?? 'store';
+  let id = params.get('appid');
+  if (!window.location.search && !window.location.hash) return;
+  if (id === null && mode === 'store') {
+    try {
+      const old = new URL(window.location.hash.slice(1));
+      if (old.origin === 'https://store.steampowered.com')
+        id = /^\/app\/(\d+)(?:\/|$)/i.exec(old.pathname)?.[1];
+    } catch {}
+  }
+  if (!['store','run'].includes(mode) || !/^[1-9]\d{0,9}$/.test(id || '') ||
+      Number(id) > 4294967295 || params.getAll('appid').length > 1 || params.getAll('mode').length > 1) {
+    $('status').textContent = 'Invalid Steam shortcut';
+    $('message').textContent = 'Check the game ID or create a new shortcut.';
+    return;
+  }
+  const run = mode === 'run';
+  const target = 'steam://' + mode + '/' + id;
+  $('meta').textContent = (run ? 'LAUNCH GAME' : 'STORE PAGE') + '   /   APP ID ' + id;
+  $('status').textContent = run ? 'Launching game…' : 'Opening Steam…';
+  $('message').textContent = 'If your browser asks, choose “Open Steam” to continue.';
+  $('link').href = target;
+  $('link').hidden = false;
+  $('link').textContent = run ? 'Launch game ↗' : 'Open in Steam ↗';
+  $('web').textContent = 'View in web store ↗';
+  $('web').href = 'https://store.steampowered.com/app/' + id + '/';
+  $('foot').textContent = 'You can close this tab after launch.';
+  setTimeout(() => { window.location.href = target; }, 150);
+  setTimeout(() => {
+    $('status').textContent = 'Steam launch requested';
+    $('message').textContent = 'If Steam didn’t open, use the button below or visit the web store.';
+  }, 3000);
+};
+</script></body></html>

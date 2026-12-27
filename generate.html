@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Steam Link Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 60px auto;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #444;
+    }
+
+    input, button, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <h2>Steam Discord Link Generator</h2>
+  <p>Paste a Steam store URL below and generate your Discord-ready Steam launcher link.</p>
+
+  <input
+    id="steamUrl"
+    type="text"
+    placeholder="Paste Steam store URL here"
+  />
+
+  <button onclick="generateLink()">Generate Link</button>
+
+  <textarea
+    id="output"
+    placeholder="Your generated link will appear here"
+    readonly
+  ></textarea>
+
+  <button onclick="copyLink()">Copy Generated Link</button>
+
+  <script>
+    function generateLink() {
+      const input = document.getElementById("steamUrl").value.trim();
+      const output = document.getElementById("output");
+
+      if (!input) {
+        output.value = "Paste a Steam URL first.";
+        return;
+      }
+
+      let u;
+      try { u = new URL(input); } catch {}
+      const id = u?.origin === 'https://store.steampowered.com' &&
+        /^\/app\/([1-9]\d{0,9})(?:\/|$)/i.exec(u.pathname)?.[1];
+      if (!id || Number(id) > 4294967295) {
+        output.value = 'Enter a Steam store game URL.';
+        return;
+      }
+      const target = new URL('./', location.href);
+      if (target.protocol !== 'https:') {
+        output.value = 'Open this generator on the deployed HTTPS site.';
+        return;
+      }
+      target.search = new URLSearchParams({appid:id, mode:'store', v:'2'});
+      output.value = target.href;
+    }
+
+    async function copyLink() {
+      const output = document.getElementById("output").value;
+      if (!output.startsWith('https://')) return;
+
+      try {
+        await navigator.clipboard.writeText(output);
+        alert("Copied to clipboard");
+      } catch (err) {
+        alert("Copy failed. Manually copy the link.");
+      }
+    }
+  </script>
+</body>
+</html>
+
