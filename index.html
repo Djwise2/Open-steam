@@ -54,7 +54,36 @@ window.onload = function () {
   $('web').textContent = 'View in web store ↗';
   $('web').href = 'https://store.steampowered.com/app/' + id + '/';
   $('foot').textContent = 'You can close this tab after launch.';
-  setTimeout(() => { window.location.href = target; }, 150);
+  const freshTab = window.history.length === 1;
+  let requested = false;
+  let pending;
+  function checkDeparture() {
+    clearTimeout(pending);
+    if (!freshTab || !requested) return;
+    pending = setTimeout(() => {
+      if (window.history.length === 1 && (document.hidden || !document.hasFocus())) {
+        $('foot').textContent = 'If this tab stays open, you can close it manually.';
+        window.close();
+      }
+    }, document.hidden ? 800 : 2500);
+  }
+  if (freshTab) {
+    $('foot').textContent = 'This tab will try to close when you switch away.';
+    document.addEventListener('visibilitychange', checkDeparture);
+    window.addEventListener('blur', checkDeparture);
+    window.addEventListener('focus', () => clearTimeout(pending));
+    window.addEventListener('pagehide', () => clearTimeout(pending));
+  }
+  $('link').addEventListener('click', () => { requested = true; });
+  $('web').addEventListener('click', () => {
+    requested = false;
+    clearTimeout(pending);
+  });
+  setTimeout(() => {
+    requested = true;
+    window.location.href = target;
+    if (document.hidden || !document.hasFocus()) checkDeparture();
+  }, 150);
   setTimeout(() => {
     $('status').textContent = 'Steam launch requested';
     $('message').textContent = 'If Steam didn’t open, use the button below or visit the web store.';
