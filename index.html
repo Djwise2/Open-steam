@@ -53,37 +53,35 @@ window.onload = function () {
   $('link').textContent = run ? 'Launch game ↗' : 'Open in Steam ↗';
   $('web').textContent = 'View in web store ↗';
   $('web').href = 'https://store.steampowered.com/app/' + id + '/';
-  $('foot').textContent = 'You can close this tab after launch.';
-  const freshTab = window.history.length === 1;
-  let requested = false;
+  $('foot').textContent = 'Auto-close enabled · This tab will try to close after launch.';
   let pending;
-  function checkDeparture() {
+  let active = true;
+  function cancelClose() {
+    active = false;
     clearTimeout(pending);
-    if (!freshTab || !requested) return;
-    pending = setTimeout(() => {
-      if (window.history.length === 1 && (document.hidden || !document.hasFocus())) {
-        $('foot').textContent = 'If this tab stays open, you can close it manually.';
-        window.close();
-      }
-    }, document.hidden ? 800 : 2500);
   }
-  if (freshTab) {
-    $('foot').textContent = 'This tab will try to close when you switch away.';
-    document.addEventListener('visibilitychange', checkDeparture);
-    window.addEventListener('blur', checkDeparture);
-    window.addEventListener('focus', () => clearTimeout(pending));
-    window.addEventListener('pagehide', () => clearTimeout(pending));
+  function tryClose() {
+    if (!active) return;
+    $('foot').textContent = 'If your browser keeps this tab open, you can close it manually.';
+    window.close();
   }
-  $('link').addEventListener('click', () => { requested = true; });
-  $('web').addEventListener('click', () => {
-    requested = false;
+  function schedule(delay) {
     clearTimeout(pending);
+    if (active) pending = setTimeout(tryClose, delay);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) schedule(800);
+  });
+  window.addEventListener('pagehide', cancelClose);
+  $('web').addEventListener('click', cancelClose);
+  $('link').addEventListener('click', () => {
+    active = true;
+    schedule(2500);
   });
   setTimeout(() => {
-    requested = true;
-    window.location.href = target;
-    if (document.hidden || !document.hasFocus()) checkDeparture();
+    if (active) window.location.href = target;
   }, 150);
+  schedule(2500);
   setTimeout(() => {
     $('status').textContent = 'Steam launch requested';
     $('message').textContent = 'If Steam didn’t open, use the button below or visit the web store.';
